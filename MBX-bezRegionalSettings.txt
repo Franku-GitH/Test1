@@ -1,0 +1,4 @@
+Get-EXOMailbox -ResultSize Unlimited -RecipientTypeDetails UserMailbox,SharedMailbox | ForEach-Object {
+    $r = Get-MailboxRegionalConfiguration -Identity $_.PrimarySmtpAddress
+    if (-not $r.TimeZone) { $r }
+}
