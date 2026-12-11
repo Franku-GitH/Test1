@@ -1,0 +1,17 @@
+let User = "username";
+SecurityEvent
+| where TimeGenerated > ago(30d)
+| where EventID in (4624, 4625, 4768, 4771, 4776)
+| where Account has User or TargetUserName =~ User
+| extend Result = case(
+    EventID == 4624, "Success",
+    EventID == 4625, "Failed",
+    EventID == 4771, "Failed",
+    EventID in (4768, 4776) and Status == "0x0", "Success",
+    EventID in (4768, 4776), "Failed",
+    "Unknown"
+)
+| summarize arg_max(TimeGenerated, *) by Result
+| project TimeGenerated, Result, Computer, Account,
+          EventID, IpAddress, WorkstationName, Status
+| order by TimeGenerated desc
